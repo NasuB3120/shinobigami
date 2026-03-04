@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シノビガミ キャラクターシート</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="blob shape1"></div>
+        <div class="blob shape2"></div>
+        <div class="blob shape3"></div>
+    </div>
+
+    <!-- =============== トップページ（一覧画面） =============== -->
+    <div id="top-view" class="container">
+        <header class="glass-header">
+            <h1 class="logo">シノビガミ <span>キャラクター一覧</span></h1>
+            <div class="actions">
+                <button id="btn-create-new" class="btn btn-primary">➕ 新規作成</button>
+                <button id="btn-import-top" class="btn btn-outline"
+                    onclick="document.getElementById('file-import-top').click();">📥 読込 (JSON)</button>
+                <input type="file" id="file-import-top" accept=".json" style="display:none;">
+            </div>
+        </header>
+        <main>
+            <div id="character-list" class="grid-layout cols-4">
+                <!-- キャラクターカードがJavaScriptで動的に追加されます -->
+            </div>
+        </main>
+    </div>
+
+    <!-- =============== シート編集画面 =============== -->
+    <div id="sheet-view" class="container hidden">
+        <header class="glass-header" style="flex-wrap: wrap; gap: 12px;">
+            <button id="btn-back-to-top" class="btn btn-outline">⬅️ トップ</button>
+            <h1 class="logo" style="flex-grow: 1; text-align: center;">シノビガミ <span>Character Sheet</span></h1>
+            <div class="actions">
+                <button id="btn-export" class="btn btn-primary">💾 保存</button>
+                <button id="btn-import" class="btn btn-outline"
+                    onclick="document.getElementById('file-import').click();">📥 読込</button>
+                <input type="file" id="file-import" accept=".json" style="display:none;">
+            </div>
+        </header>
+
+        <main class="sheet-content">
+            <!-- 基本情報 -->
+            <section class="panel basic-info">
+                <h2 class="section-title">【基本情報】</h2>
+                <div class="grid-layout cols-2">
+                    <div class="input-group">
+                        <label>名前</label>
+                        <input type="text" id="char-name" placeholder="キャラクター名">
+                        <label style="margin-top: 12px;">特徴メモ</label>
+                        <textarea id="char-memo" placeholder="特徴のメモなど" rows="4"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>イラスト</label>
+                        <div class="image-upload-wrapper">
+                            <div class="image-preview-area" id="image-preview-area">
+                                <span>画像を選択</span>
+                            </div>
+                            <div class="image-actions">
+                                <label for="char-image-upload" class="btn btn-outline btn-small"
+                                    style="cursor: pointer; padding: 6px 12px; margin: 0;">📁 PCから選択</label>
+                                <input type="file" id="char-image-upload" accept="image/*" style="display:none;">
+                                <button id="btn-image-clear" class="btn btn-small btn-delete">🗑 削除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-layout cols-4">
+                    <div class="input-group">
+                        <label>年齢</label>
+                        <input type="text" id="char-age">
+                    </div>
+                    <div class="input-group">
+                        <label>性別</label>
+                        <input type="text" id="char-sex">
+                    </div>
+                    <div class="input-group">
+                        <label>流派</label>
+                        <input type="text" id="char-ryuha">
+                    </div>
+                    <div class="input-group">
+                        <label>階級</label>
+                        <input type="text" id="char-rank">
+                    </div>
+                </div>
+                <div class="grid-layout cols-2">
+                    <div class="input-group">
+                        <label>流儀</label>
+                        <input type="text" id="char-ryugi">
+                    </div>
+                    <div class="input-group">
+                        <label>表の顔</label>
+                        <input type="text" id="char-face">
+                    </div>
+                    <div class="input-group">
+                        <label>信念</label>
+                        <input type="text" id="char-belief">
+                    </div>
+                    <div class="input-group">
+                        <label>功績</label>
+                        <input type="text" id="char-merit">
+                    </div>
+                </div>
+                <div class="input-group full-width">
+                    <label>背景</label>
+                    <textarea id="char-background" rows="2"></textarea>
+                </div>
+            </section>
+
+            <!-- 能力・特技 -->
+            <section class="panel stats-info">
+                <h2 class="section-title">【能力・特技】</h2>
+                <div class="top-stats grid-layout cols-2">
+                    <div class="input-group">
+                        <label>追加の生命力</label>
+                        <div class="hp-controls">
+                            <!-- <input type="number" id="hp-current" value="6" min="0" max="10"> -->
+                            <span>現在: <span id="hp-total-display">6</span></span>
+                            <span style="margin: 0 10px;">/</span>
+                            <span>追加: </span>
+                            <div class="additional-hp-slots" id="additional-hp-slots">
+                                <!-- JSでスロットを追加可能にする -->
+                                <button id="add-bonus-hp" class="btn btn-small" title="追加の生命力スロットを増やす">+</button>
+                                <button id="remove-bonus-hp" class="btn btn-small btn-secondary"
+                                    title="追加の生命力スロットを減らす">-</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skills-grid-wrapper">
+                    <p class="skills-notice">※特技分野の右にある口は【生命力スロット】です。ギャップは各分野の間の細い列をクリックで塗りつぶせます。</p>
+                    <div class="skill-table-scroll">
+                        <table class="shino-skill-table" id="skill-table">
+                            <thead>
+                                <tr class="shino-header-row">
+                                    <th class="dice-col"></th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">器術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="kijutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">体術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="taijutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">忍術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="ninjutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">謀術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="boujutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">戦術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="senjutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                    <th class="gap-col-head"></th>
+                                    <th class="skill-category-head">
+                                        <div class="cat-label">妖術</div>
+                                        <div class="hp-slot base-hp" data-hp-type="base" data-hp-index="youjutsu"
+                                            title="生命力スロット"></div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 2 -->
+                                <tr>
+                                    <td class="dice-col">2</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="絡繰術"><span class="furigana">からくりじゅつ</span><br>絡繰術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="騎乗術"><span class="furigana">きじょうじゅつ</span><br>騎乗術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="生存術"><span class="furigana">せいぞんじゅつ</span><br>生存術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="医術"><span class="furigana">いじゅつ</span><br>医術</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="兵糧術"><span
+                                            class="furigana">ひょうろうじゅつ</span><br>兵糧術</td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="異形化"><span class="furigana">いぎょうか</span><br>異形化
+                                    </td>
+                                </tr>
+                                <!-- 3 -->
+                                <tr>
+                                    <td class="dice-col">3</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="火術"><span class="furigana">かじゅつ</span><br>火術</td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="砲術"><span class="furigana">ほうじゅつ</span><br>砲術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="潜伏術"><span class="furigana">せんぷくじゅつ</span><br>潜伏術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="毒術"><span class="furigana">どくじゅつ</span><br>毒術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="鳥獣術"><span
+                                            class="furigana">ちょうじゅうじゅつ</span><br>鳥獣術</td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="召喚術"><span
+                                            class="furigana">しょうかんじゅつ</span><br>召喚術</td>
+                                </tr>
+                                <!-- 4 -->
+                                <tr>
+                                    <td class="dice-col">4</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="水術"><span class="furigana">すいじゅつ</span><br>水術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="手裏剣術"><span
+                                            class="furigana">しゅりけんじゅつ</span><br>手裏剣術</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="遁走術"><span class="furigana">とんそうじゅつ</span><br>遁走術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="罠術"><span class="furigana">わなじゅつ</span><br>罠術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="野戦術"><span class="furigana">やせんじゅつ</span><br>野戦術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="死霊術"><span class="furigana">しりょうじゅつ</span><br>死霊術
+                                    </td>
+                                </tr>
+                                <!-- 5 -->
+                                <tr>
+                                    <td class="dice-col">5</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="針術"><span class="furigana">しんじゅつ</span><br>針術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="手練"><span class="furigana">しゅれん</span><br>手練</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="盗聴術"><span
+                                            class="furigana">とうちょうじゅつ</span><br>盗聴術</td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="調査術"><span class="furigana">ちょうさじゅつ</span><br>調査術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="地の利"><span class="furigana">ちのり</span><br>地の利
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="結界術"><span class="furigana">けっかいじゅつ</span><br>結界術
+                                    </td>
+                                </tr>
+                                <!-- 6 -->
+                                <tr>
+                                    <td class="dice-col">6</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="仕込み"><span class="furigana">しこみ</span><br>仕込み
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="身体操術"><span
+                                            class="furigana">しんたいそうじゅつ</span><br>身体操術</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="腹話術"><span class="furigana">ふくわじゅつ</span><br>腹話術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="詐術"><span class="furigana">さじゅつ</span><br>詐術</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="意気"><span class="furigana">いき</span><br>意気</td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="封術"><span class="furigana">ふうじゅつ</span><br>封術
+                                    </td>
+                                </tr>
+                                <!-- 7 -->
+                                <tr>
+                                    <td class="dice-col">7</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="衣装術"><span class="furigana">いしょうじゅつ</span><br>衣装術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="歩法"><span class="furigana">ほほう</span><br>歩法</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="隠形術"><span
+                                            class="furigana">おんぎょうじゅつ</span><br>隠形術</td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="対人術"><span class="furigana">たいじんじゅつ</span><br>対人術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="用兵術"><span class="furigana">ようへいじゅつ</span><br>用兵術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="言霊術"><span class="furigana">ことだまじゅつ</span><br>言霊術
+                                    </td>
+                                </tr>
+                                <!-- 8 -->
+                                <tr>
+                                    <td class="dice-col">8</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="縄術"><span class="furigana">じょうじゅつ</span><br>縄術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="走法"><span class="furigana">そうほう</span><br>走法</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="変装術"><span class="furigana">へんそうじゅつ</span><br>変装術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="遊芸"><span class="furigana">ゆうげい</span><br>遊芸</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="記憶術"><span class="furigana">きおくじゅつ</span><br>記憶術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="幻術"><span class="furigana">げんじゅつ</span><br>幻術
+                                    </td>
+                                </tr>
+                                <!-- 9 -->
+                                <tr>
+                                    <td class="dice-col">9</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="登術"><span class="furigana">とうじゅつ</span><br>登術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="飛術"><span class="furigana">ひじゅつ</span><br>飛術</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="香術"><span class="furigana">こうじゅつ</span><br>香術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="九ノ一の術"><span
+                                            class="furigana">くのいちのじゅつ</span><br>九ノ一の術</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="見敵術"><span class="furigana">けんてきじゅつ</span><br>見敵術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="瞳術"><span class="furigana">どうじゅつ</span><br>瞳術
+                                    </td>
+                                </tr>
+                                <!-- 10 -->
+                                <tr>
+                                    <td class="dice-col">10</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="拷問術"><span class="furigana">ごうもんじゅつ</span><br>拷問術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="骨法術"><span class="furigana">こっぽうじゅつ</span><br>骨法術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="分身の術"><span
+                                            class="furigana">ぶんしんのじゅつ</span><br>分身の術</td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="傀儡の術"><span
+                                            class="furigana">くぐつのじゅつ</span><br>傀儡の術</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="暗号術"><span class="furigana">あんごうじゅつ</span><br>暗号術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="千里眼の術"><span
+                                            class="furigana">せんりがんのじゅつ</span><br>千里眼の術</td>
+                                </tr>
+                                <!-- 11 -->
+                                <tr>
+                                    <td class="dice-col">11</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="壊器術"><span class="furigana">かいきじゅつ</span><br>壊器術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="刀術"><span class="furigana">とうじゅつ</span><br>刀術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="隠蔽術"><span class="furigana">いんぺいじゅつ</span><br>隠蔽術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="流言の術"><span
+                                            class="furigana">りゅうげんのじゅつ</span><br>流言の術</td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="伝達術"><span class="furigana">でんたつじゅつ</span><br>伝達術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="憑依術"><span class="furigana">ひょういじゅつ</span><br>憑依術
+                                    </td>
+                                </tr>
+                                <!-- 12 -->
+                                <tr>
+                                    <td class="dice-col">12</td>
+                                    <td class="gap-cell"></td>
+                                    <td class="skill-cell" data-skill="掘削術"><span class="furigana">くっさくじゅつ</span><br>掘削術
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="0"></td>
+                                    <td class="skill-cell" data-skill="怪力"><span class="furigana">かいりき</span><br>怪力</td>
+                                    <td class="gap-cell" data-gap-col="1"></td>
+                                    <td class="skill-cell" data-skill="第六感"><span class="furigana">だいろっかん</span><br>第六感
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="2"></td>
+                                    <td class="skill-cell" data-skill="経済力"><span class="furigana">けいざいりょく</span><br>経済力
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="3"></td>
+                                    <td class="skill-cell" data-skill="人脈"><span class="furigana">じんみゃく</span><br>人脈
+                                    </td>
+                                    <td class="gap-cell" data-gap-col="4"></td>
+                                    <td class="skill-cell" data-skill="呪術"><span class="furigana">じゅじゅつ</span><br>呪術
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 忍法リスト -->
+            <section class="panel ninpou-info">
+                <div class="section-header">
+                    <h2 class="section-title">【忍法リスト】</h2>
+                    <button id="add-ninpou" class="btn btn-small">+ 追加</button>
+                </div>
+                <div class="table-container">
+                    <table id="ninpou-table">
+                        <thead>
+                            <tr>
+                                <th>忍法名</th>
+                                <th>タイプ</th>
+                                <th>指定特技</th>
+                                <th>間合</th>
+                                <th>コスト</th>
+                                <th>効果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JavaScriptで動的追加 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 人物欄 -->
+            <section class="panel character-info">
+                <div class="section-header">
+                    <h2 class="section-title">【人物欄】</h2>
+                    <button id="add-character" class="btn btn-small">+ 追加</button>
+                </div>
+                <div class="table-container">
+                    <table id="character-table">
+                        <thead>
+                            <tr>
+                                <th>人物名</th>
+                                <th>居所</th>
+                                <th>秘密</th>
+                                <th>奥義</th>
+                                <th>感情</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- JavaScriptで動的追加 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="grid-layout cols-2 bottom-sections">
+                <!-- 奥義 -->
+                <details class="panel ougi-info" open>
+                    <summary class="section-header toggle-summary">
+                        <h2 class="section-title" style="margin-bottom: 0;">【奥義】</h2>
+                        <span class="toggle-icon">▼</span>
+                    </summary>
+                    <div class="details-content">
+                        <div class="ougi-item">
+                            <label>奥義1</label>
+                            <input type="text" class="ougi-name" placeholder="奥義名">
+                            <input type="text" class="ougi-skill" placeholder="指定特技">
+                            <textarea class="ougi-effect" placeholder="効果"></textarea>
+                        </div>
+                        <div class="ougi-item">
+                            <label>奥義2</label>
+                            <input type="text" class="ougi-name" placeholder="奥義名">
+                            <input type="text" class="ougi-skill" placeholder="指定特技">
+                            <textarea class="ougi-effect" placeholder="効果"></textarea>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 忍具 -->
+                <details class="panel item-info" open>
+                    <summary class="section-header toggle-summary">
+                        <h2 class="section-title" style="margin-bottom: 0;">【忍具】</h2>
+                        <span class="toggle-icon">▼</span>
+                    </summary>
+                    <div class="details-content">
+                        <div class="item-list">
+                            <div class="item-row">
+                                <span class="item-name">兵糧丸</span>
+                                <span class="item-desc">生命力1回復</span>
+                                <div class="item-counter">
+                                    <button class="counter-btn minus">-</button>
+                                    <input type="number" class="item-count" data-item="hyoro" value="0" min="0" max="6">
+                                    <button class="counter-btn plus">+</button>
+                                </div>
+                            </div>
+                            <div class="item-row">
+                                <span class="item-name">神通丸</span>
+                                <span class="item-desc">行為判定振り直し</span>
+                                <div class="item-counter">
+                                    <button class="counter-btn minus">-</button>
+                                    <input type="number" class="item-count" data-item="jintsu" value="0" min="0"
+                                        max="6">
+                                    <button class="counter-btn plus">+</button>
+                                </div>
+                            </div>
+                            <div class="item-row">
+                                <span class="item-name">遁甲符</span>
+                                <span class="item-desc">他人の判定振り直し</span>
+                                <div class="item-counter">
+                                    <button class="counter-btn minus">-</button>
+                                    <input type="number" class="item-count" data-item="tonko" value="0" min="0" max="6">
+                                    <button class="counter-btn plus">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- カスタムメモ -->
+            <section class="panel custom-memos-info">
+                <div class="section-header">
+                    <h2 class="section-title">【メモ】</h2>
+                    <button id="add-memo" class="btn btn-small">+ 追加</button>
+                </div>
+                <!-- メモのコンテナ -->
+                <div id="memo-container" class="grid-layout cols-1">
+                    <!-- JavaScriptで動的に追加されるメモ -->
+                </div>
+            </section>
+        </main>
+
+        <!-- メモ設定モーダル -->
+        <div id="memo-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>メモ設定</h3>
+                    <button id="modal-close" class="btn-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label>メモタイトル</label>
+                        <input type="text" id="modal-memo-title" placeholder="タイトルを入力">
+                    </div>
+
+                    <div class="password-section">
+                        <h4 class="sub-heading">パスワード設定</h4>
+                        <label class="custom-checkbox">
+                            <input type="checkbox" id="modal-memo-has-pw">
+                            パスワードを設定する
+                        </label>
+
+                        <div id="pw-fields" class="pw-fields hidden">
+                            <div class="input-group">
+                                <label>質問</label>
+                                <input type="text" id="modal-memo-question" placeholder="パスワードのヒントや質問">
+                            </div>
+                            <div class="input-group">
+                                <label>パスワード <span class="notice">※英数字のみ推奨</span></label>
+                                <input type="text" id="modal-memo-password" placeholder="合言葉">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="modal-save" class="btn btn-primary">保存</button>
+                    <button id="modal-delete" class="btn btn-delete btn-danger"
+                        style="color: white; background: #ef4444;">削除</button>
+                    <button id="modal-cancel" class="btn btn-outline" style="margin-left:auto;">キャンセル</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden">保存しました</div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,174 @@
+/* === Shino Skill Table Enhanced === */
+
+.skills-notice {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+.hp-controls {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--panel-border);
+}
+
+.hp-controls #hp-total-display {
+    font-weight: bold;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.additional-hp-slots {
+    display: flex;
+    gap: 6px;
+    margin-left: 8px;
+    align-items: center;
+}
+
+.hp-slot {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 2px solid #333;
+    cursor: pointer;
+    position: relative;
+    border-radius: 2px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.hp-slot:hover {
+    transform: scale(1.1);
+}
+
+.hp-slot.damaged {
+    background: #444;
+}
+
+.hp-slot.damaged::after {
+    content: "✖";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ef4444;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.skill-table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.shino-skill-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1a1a1a;
+}
+
+.shino-header-row th {
+    background: #1a1a1a;
+    color: white;
+    padding: 10px 4px;
+    text-align: center;
+    border: 1px solid #444;
+}
+
+.skill-category-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cat-label {
+    font-size: 1.2rem;
+    font-family: var(--font-heading);
+    letter-spacing: 2px;
+}
+
+.dice-col {
+    background: #1a1a1a;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+    width: 40px;
+    text-align: center;
+    border: 1px solid #444;
+}
+
+.shino-skill-table td {
+    border: 1px solid #ccc;
+    padding: 4px;
+    height: 48px;
+    overflow: hidden;
+}
+
+.skill-cell {
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    width: calc(100% / 6);
+    user-select: none;
+    font-size: 0.9rem;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+.skill-cell .furigana {
+    font-size: 0.6rem;
+    font-weight: normal;
+    color: #666;
+}
+
+.skill-cell:hover {
+    background: rgba(229, 9, 20, 0.1);
+}
+
+.skill-cell.acquired {
+    background: rgba(229, 9, 20, 0.15);
+}
+
+.skill-cell.acquired::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--accent-color);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.gap-col-head {
+    width: 12px;
+    background: #444 !important;
+}
+
+.gap-cell {
+    width: 12px;
+    background: #e5e7eb;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.gap-cell:hover {
+    background: #9ca3af;
+}
+
+.gap-cell.filled {
+    background: #1a1a1a;
+}
